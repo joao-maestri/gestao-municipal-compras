@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gestão de Compras — Demonstração</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#172033;--mut:#6c778c;--line:#e7ebf3;
+  --pri:#3b5bfd;--pri2:#eef1ff;--ok:#12a150;--warn:#d98a00;--bad:#d93f3f;
+  --shadow:0 1px 2px rgba(23,32,51,.04),0 8px 24px rgba(23,32,51,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:250px;background:linear-gradient(180deg,#101a3a,#16245a);color:#c9d3f5;padding:22px 16px;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 22px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6f8bff,#3b5bfd);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.brand b{color:#fff;display:block;font-size:15px}
+.brand small{color:#8fa0d6}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;color:#c9d3f5;cursor:pointer;transition:.15s;user-select:none}
+nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav a.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.user{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;background:rgba(255,255,255,.07);border-radius:12px}
+.av{width:34px;height:34px;border-radius:50%;background:#6f8bff;display:grid;place-items:center;color:#fff;font-weight:700}
+.user small{display:block;color:#8fa0d6;font-size:12px}
+main{flex:1;min-width:0;padding:26px 32px 40px}
+.demo{background:#fff7e0;border:1px solid #f2dc9a;color:#7a5b00;padding:9px 14px;border-radius:10px;margin-bottom:20px;font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:30px 32px 66px;border-radius:22px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 10% 120%,rgba(255,120,200,.35),transparent 45%),linear-gradient(120deg,#3b5bfd,#7a3cff 70%,#b04dff)}
+.head:after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:40px solid rgba(255,255,255,.08)}
+.head>*{position:relative;z-index:1}
+.head h2{margin:0;font-size:30px;letter-spacing:-.03em}
+.head .sub{color:rgba(255,255,255,.8);margin-top:4px}
+.head .btn{background:#fff;color:#3b3fd8;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.head .btn.sec{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+.sub{color:var(--mut);font-size:13px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#view>*{animation:up .45s both}
+#view>*:nth-child(2){animation-delay:.06s}#view>*:nth-child(3){animation-delay:.12s}#view>*:nth-child(4){animation-delay:.18s}
+.donutwrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+.leg{display:flex;flex-direction:column;gap:9px;font-size:13px}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:11px;height:11px;border-radius:4px}
+.leg b{margin-left:auto;padding-left:14px}
+.btn{background:var(--pri);color:#fff;border:0;padding:10px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(59,91,253,.3);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:-40px 20px 24px;position:relative;z-index:2}
+.kpi{background:var(--card);border-radius:18px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(40,50,120,.14);position:relative;overflow:hidden;transition:.2s}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(40,50,120,.2)}
+.kpi:before{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--pri));opacity:.12}
+.kpi:after{content:"";position:absolute;left:18px;bottom:0;width:36px;height:4px;border-radius:4px 4px 0 0;background:var(--c,var(--pri))}
+.kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{display:block;font-size:28px;margin-top:6px;letter-spacing:-.03em;color:var(--c,var(--pri))}
+.kpi em{font-style:normal;font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:22px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.card h3{margin:0;padding:18px 20px 0;font-size:15px}
+.pad{padding:16px 20px 20px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:180px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar i{width:100%;max-width:44px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#6f8bff,#3b5bfd);min-height:4px}
+.bar small{color:var(--mut);font-size:11px}
+.bar b{font-size:11px}
+.hl{display:flex;flex-direction:column;gap:14px}
+.hl div{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.prog{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;border-radius:6px;background:var(--pri)}
+.tools{display:flex;gap:10px;padding:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #c9d3ff;border-color:var(--pri)}
+.tools input{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;padding:12px 16px;background:#fafbfe;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer;transition:.12s}
+tr.row:hover{background:#f6f8ff}
+.r{text-align:right}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.g{background:#e2f6ea;color:#0d7a3c}.y{background:#fff1d1;color:#9a6200}.b{background:#e6ecff;color:#2b45c4}.n{background:#eceef3;color:#555d70}.r2{background:#fde5e5;color:#b32d2d}
+.who{display:flex;gap:10px;align-items:center}
+.who i{width:34px;height:34px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-style:normal;font-weight:700}
+.stars{color:#f0a800;letter-spacing:1px}
+.modal{position:fixed;inset:0;background:rgba(16,26,58,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:18px;max-width:580px;width:100%;padding:26px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box h3{margin:0 0 4px;font-size:20px}
+dl{display:grid;grid-template-columns:140px 1fr;gap:10px 14px;margin:18px 0}
+dt{color:var(--mut)}dd{margin:0}
+.steps{display:flex;gap:6px;margin:16px 0 6px}
+.steps i{flex:1;height:7px;border-radius:5px;background:var(--line)}
+.steps i.ok{background:var(--pri)}
+form label{display:block;margin:12px 0 4px;color:var(--mut);font-size:12px}
+form input,form select{width:100%}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;bottom:22px;right:22px;background:#172033;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;z-index:20}
+.toast.on{opacity:1;transform:none}
+@media(max-width:800px){aside{display:none}main{padding:18px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">G</div><div><b>Gestão Municipal</b><small>Módulo de Compras</small></div></div>
+  <nav id="nav"></nav>
+  <div class="user"><div class="av">M</div><div>Maria (exemplo)<small>Setor de Compras</small></div></div>
+</aside>
+<main>
+  <div class="demo">Protótipo de demonstração. Todos os dados são fictícios e servem apenas para mostrar o layout.</div>
+  <div id="view"></div>
+</main>
+<div class="modal" id="m" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const R=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const K=v=>v>=1e6?"R$ "+(v/1e6).toFixed(1).replace(".",",")+" mi":"R$ "+Math.round(v/1e3)+" mil";
+const dt=s=>s.split("-").reverse().join("/");
+const ico={
+ painel:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ lic:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+ des:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.7 2 0 0 1 9.5 15M12 6.5v1.2M12 16.3v1.2"/></svg>',
+ con:'<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-4"/></svg>',
+ for:'<svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>'
+};
+
+/* ===== DADOS FICTÍCIOS ===== */
+const LIC=[
+{n:"PE 012/2026",o:"Aquisição de computadores e monitores",s:"Educação",m:"Pregão eletrônico",d:"2026-02-10",v:480000,st:"Homologada",f:"Alfa Tecnologia Ltda.",e:4},
+{n:"PE 018/2026",o:"Locação de sistema de protocolo",s:"Administração",m:"Pregão eletrônico",d:"2026-03-04",v:132000,st:"Homologada",f:"Beta Sistemas S/A",e:4},
+{n:"PE 023/2026",o:"Câmeras de monitoramento em prédios públicos",s:"Segurança Pública",m:"Pregão eletrônico",d:"2026-04-15",v:950000,st:"Em análise",f:"—",e:3},
+{n:"CC 004/2026",o:"Portal de serviços ao cidadão",s:"Governo Digital",m:"Concorrência",d:"2026-05-20",v:310000,st:"Aberta",f:"—",e:2},
+{n:"PE 031/2026",o:"Links de internet para unidades de saúde",s:"Saúde",m:"Pregão eletrônico",d:"2026-06-02",v:96000,st:"Aberta",f:"—",e:2},
+{n:"PE 035/2026",o:"Impressoras e suprimentos",s:"Administração",m:"Pregão eletrônico",d:"2026-06-18",v:58000,st:"Deserta",f:"—",e:3},
+{n:"PE 040/2026",o:"Serviço de backup em nuvem",s:"Administração",m:"Pregão eletrônico",d:"2026-07-07",v:72000,st:"Suspensa",f:"—",e:2},
+{n:"DL 009/2026",o:"Manutenção de rede lógica",s:"Governo",m:"Dispensa",d:"2026-07-21",v:18500,st:"Homologada",f:"Gama Redes ME",e:4},
+{n:"PE 047/2026",o:"Licenças de software de escritório",s:"Educação",m:"Pregão eletrônico",d:"2026-08-12",v:205000,st:"Em análise",f:"—",e:3},
+{n:"CC 007/2026",o:"Sistema de arrecadação e dívida ativa (SaaS)",s:"Finanças",m:"Concorrência",d:"2026-09-01",v:620000,st:"Aberta",f:"—",e:1}
+];
+const CON=[
+{n:"CT 021/2026",f:"Alfa Tecnologia Ltda.",o:"Fornecimento de computadores e monitores",i:"2026-03-01",t:"2027-03-01",v:471200,pg:62,st:"Vigente"},
+{n:"CT 026/2026",f:"Beta Sistemas S/A",o:"Locação do sistema de protocolo (12 meses)",i:"2026-04-01",t:"2027-04-01",v:128400,pg:48,st:"Vigente"},
+{n:"CT 031/2026",f:"Gama Redes ME",o:"Manutenção da rede lógica",i:"2026-08-01",t:"2026-12-31",v:18500,pg:100,st:"A vencer"},
+{n:"CT 014/2025",f:"Delta Telecom Ltda.",o:"Links de internet dedicados",i:"2025-01-15",t:"2026-01-15",v:88000,pg:100,st:"Encerrado"},
+{n:"CT 018/2025",f:"Épsilon Segurança Eletrônica",o:"Manutenção de câmeras existentes",i:"2025-06-10",t:"2027-06-10",v:240000,pg:71,st:"Vigente"},
+{n:"CT 007/2025",f:"Zeta Suprimentos EPP",o:"Material de expediente e informática",i:"2025-03-01",t:"2026-09-01",v:64000,pg:100,st:"Encerrado"}
+];
+const FOR=[
+{n:"Alfa Tecnologia Ltda.",c:"12.345.678/0001-00",r:"Equipamentos de informática",cid:"Franca/SP",nt:5,k:3,st:"Regular"},
+{n:"Beta Sistemas S/A",c:"23.456.789/0001-11",r:"Software e licenças",cid:"Ribeirão Preto/SP",nt:4,k:2,st:"Regular"},
+{n:"Gama Redes ME",c:"34.567.890/0001-22",r:"Redes e infraestrutura",cid:"Franca/SP",nt:4,k:1,st:"Regular"},
+{n:"Delta Telecom Ltda.",c:"45.678.901/0001-33",r:"Telecomunicações",cid:"Uberaba/MG",nt:3,k:1,st:"Certidão vencendo"},
+{n:"Épsilon Segurança Eletrônica",c:"56.789.012/0001-44",r:"Câmeras e alarmes",cid:"Franca/SP",nt:5,k:2,st:"Regular"},
+{n:"Zeta Suprimentos EPP",c:"67.890.123/0001-55",r:"Material de escritório",cid:"Batatais/SP",nt:3,k:1,st:"Irregular"}
+];
+const DES=[
+{n:"NE 0412/2026",d:"2026-02-18",f:"Alfa Tecnologia Ltda.",s:"Educação",c:"4.4.90.52",v:196000,st:"Paga"},
+{n:"NE 0533/2026",d:"2026-03-25",f:"Beta Sistemas S/A",s:"Administração",c:"3.3.90.40",v:10700,st:"Paga"},
+{n:"NE 0561/2026",d:"2026-04-10",f:"Alfa Tecnologia Ltda.",s:"Educação",c:"4.4.90.52",v:98000,st:"Paga"},
+{n:"NE 0690/2026",d:"2026-05-12",f:"Épsilon Segurança Eletrônica",s:"Segurança Pública",c:"3.3.90.39",v:17000,st:"Liquidada"},
+{n:"NE 0745/2026",d:"2026-06-05",f:"Beta Sistemas S/A",s:"Administração",c:"3.3.90.40",v:10700,st:"Paga"},
+{n:"NE 0812/2026",d:"2026-07-02",f:"Gama Redes ME",s:"Governo",c:"3.3.90.39",v:18500,st:"Empenhada"},
+{n:"NE 0877/2026",d:"2026-07-30",f:"Épsilon Segurança Eletrônica",s:"Segurança Pública",c:"3.3.90.39",v:17000,st:"Liquidada"},
+{n:"NE 0930/2026",d:"2026-08-20",f:"Zeta Suprimentos EPP",s:"Administração",c:"3.3.90.30",v:6400,st:"Anulada"}
+];
+const tone={"Aberta":"g","Em análise":"y","Homologada":"b","Deserta":"n","Suspensa":"r2","Vigente":"g","A vencer":"y","Encerrado":"n","Regular":"g","Certidão vencendo":"y","Irregular":"r2","Paga":"g","Liquidada":"b","Empenhada":"y","Anulada":"n"};
+const bd=s=>`<span class="badge ${tone[s]}">${s}</span>`;
+const ini=s=>s.trim()[0];
+
+/* ===== MENU ===== */
+const MENU=[["painel","Painel","painel"],["lic","Licitações","lic"],["con","Contratos","con"],["for","Fornecedores","for"],["des","Despesas","des"]];
+let cur="painel";
+function drawNav(){
+  $("nav").innerHTML=MENU.map(([k,t,i])=>`<a class="${k===cur?"on":""}" onclick="go('${k}')">${ico[i]}${t}</a>`).join("");
+}
+function go(k){cur=k;drawNav();VIEWS[k]();window.scrollTo(0,0)}
+
+/* ===== COMPONENTES ===== */
+function head(t,s,btns){return `<div class="head"><div><h2>${t}</h2><div class="sub">${s}</div></div><div>${btns||""}</div></div>`}
+function kpis(a){return `<div class="kpis">${a.map(([l,v,e,c])=>`<div class="kpi" style="--c:${c||"var(--pri)"}"><span>${l}</span><b>${v}</b><em>${e||""}</em></div>`).join("")}</div>`}
+function listView(id,cols,rows,filters){
+  return `<div class="card"><div class="tools"><input id="${id}q" placeholder="Buscar...">${filters.map(([k,l,opts])=>`<select id="${id}${k}"><option value="">${l}</option>${opts.map(o=>`<option>${o}</option>`).join("")}</select>`).join("")}</div>
+  <table><thead><tr>${cols.map(c=>`<th class="${c[1]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody id="${id}tb"></tbody></table></div>`;
+}
+function bindList(id,data,rowFn,filt,keyFn,onRow){
+  const draw=()=>{
+    const q=$(id+"q").value.toLowerCase();
+    const items=data.map((x,i)=>({x,i})).filter(({x})=>keyFn(x).toLowerCase().includes(q)&&filt.every(k=>!$(id+k).value||$(id+k).value===x[k==="st"?"st":k]));
+    $(id+"tb").innerHTML=items.map(({x,i})=>`<tr class="row" onclick="${onRow}(${i})">${rowFn(x)}</tr>`).join("")||'<tr><td colspan="9" class="sub" style="padding:30px;text-align:center">Nada encontrado.</td></tr>';
+  };
+  [id+"q",...filt.map(k=>id+k)].forEach(i=>$(i).addEventListener("input",draw));draw();
+}
+const uniq=(a,k)=>[...new Set(a.map(x=>x[k]))];
+function openM(h){$("box").innerHTML=h;$("m").classList.add("on")}
+function closeM(){$("m").classList.remove("on")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+function csv(name,rows){
+  const b=new Blob(["\ufeff"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("Arquivo "+name+" gerado.");
+}
+const closeBtn='<div class="acts"><button class="btn sec" onclick="closeM()">Fechar</button></div>';
+
+/* ===== TELAS ===== */
+const VIEWS={
+painel(){
+  const tot=LIC.reduce((a,x)=>a+x.v,0),pago=DES.filter(x=>x.st==="Paga").reduce((a,x)=>a+x.v,0);
+  const meses=["Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set"],val=[480,132,950,310,154,90,205,620];
+  const max=Math.max(...val),W=560,H=190,px=i=>30+i*(W-60)/(val.length-1),py=v=>H-30-v/max*(H-60);
+  const pts=val.map((v,i)=>[px(i),py(v)]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f5bff" stop-opacity=".35"/><stop offset="1" stop-color="#6f5bff" stop-opacity="0"/></linearGradient></defs>
+   ${[0,1,2,3].map(k=>`<line x1="30" x2="${W-30}" y1="${30+k*(H-60)/3}" y2="${30+k*(H-60)/3}" stroke="#e7ebf3" stroke-dasharray="4 4"/>`).join("")}
+   <path d="${line} L${px(val.length-1)} ${H-30} L30 ${H-30}Z" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#5b4bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="#5b4bff" stroke-width="3"/><text x="${p[0]}" y="${p[1]-12}" text-anchor="middle" font-size="11" font-weight="700" fill="#172033">${val[i]}</text><text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6c778c">${meses[i]}</text>`).join("")}</svg>`;
+  const sts=[["Aberta","#12a150"],["Em análise","#f0a800"],["Homologada","#3b5bfd"],["Deserta","#9aa3b5"],["Suspensa","#d93f3f"]];
+  let acc=0;const C=2*Math.PI*52;
+  const donut=`<svg viewBox="0 0 140 140" width="150" height="150"><circle cx="70" cy="70" r="52" fill="none" stroke="#eef1f7" stroke-width="20"/>${sts.map(([s,c])=>{const n=LIC.filter(x=>x.st===s).length,len=n/LIC.length*C,o=`<circle cx="70" cy="70" r="52" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len-2} ${C-len+2}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;acc+=len;return o}).join("")}<text x="70" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="#172033">${LIC.length}</text><text x="70" y="84" text-anchor="middle" font-size="11" fill="#6c778c">licitações</text></svg>`;
+  $("view").innerHTML=head("Painel","Visão geral do exercício 2026 · Prefeitura de Franca (exemplo)")+
+  kpis([["Licitações",LIC.length,"no exercício"],["Valor estimado",K(tot),"somando todas","var(--warn)"],["Contratos vigentes",CON.filter(x=>x.st==="Vigente").length,"em execução","var(--ok)"],["Fornecedores",FOR.length,"cadastrados","#8a4dff"],["Despesas pagas",K(pago),"até agora","var(--bad)"]])+
+  `<div class="grid2"><div class="card"><h3>Valor licitado por mês (R$ mil)</h3><div class="pad">${chart}</div></div>
+  <div class="card"><h3>Licitações por status</h3><div class="pad donutwrap">${donut}<div class="leg">${sts.map(([s,c])=>`<span><i style="background:${c}"></i>${s}<b>${LIC.filter(x=>x.st===s).length}</b></span>`).join("")}</div></div></div></div>
+  <div class="grid2"><div class="card"><h3>Últimas licitações</h3><div class="pad" style="padding:8px 0 0"><table><tbody>${LIC.slice(-4).reverse().map(x=>`<tr><td><b>${x.n}</b><div class="sub">${x.o}</div></td><td class="num r">${R(x.v)}</td><td>${bd(x.st)}</td></tr>`).join("")}</tbody></table></div></div><div class="card"><h3>Execução dos contratos</h3><div class="pad hl">${CON.filter(c=>c.st!=="Encerrado").map(c=>`<div style="display:block"><div><span>${c.f.split(" ")[0]} · ${c.n}</span><b>${c.pg}%</b></div><div class="prog"><i style="width:${c.pg}%"></i></div></div>`).join("")}</div></div></div>`;
+},
+lic(){
+  $("view").innerHTML=head("Licitações","Exercício 2026 · clique numa linha para ver os detalhes",
+   '<button class="btn sec" onclick="expLic()">Exportar CSV</button> <button class="btn" onclick="novaLic()">+ Nova licitação</button>')+
+  kpis([["Total",LIC.length],["Abertas",LIC.filter(x=>x.st==="Aberta").length,"","var(--ok)"],["Em análise",LIC.filter(x=>x.st==="Em análise").length,"","var(--warn)"],["Homologadas",LIC.filter(x=>x.st==="Homologada").length,"","#2b45c4"],["Valor estimado",K(LIC.reduce((a,x)=>a+x.v,0)),"","#8a4dff"]])+
+  listView("l",[["Nº"],["Objeto"],["Modalidade"],["Abertura"],["Valor estimado","r"],["Status"]],0,[["st","Todos os status",uniq(LIC,"st")],["m","Todas as modalidades",uniq(LIC,"m")]]);
+  bindList("l",LIC,x=>`<td><b>${x.n}</b></td><td>${x.o}<div class="sub">${x.s}</div></td><td>${x.m}</td><td class="num">${dt(x.d)}</td><td class="num r">${R(x.v)}</td><td>${bd(x.st)}</td>`,["st","m"],x=>x.n+x.o+x.s,"showLic");
+},
+con(){
+  $("view").innerHTML=head("Contratos","Contratos firmados a partir das licitações",'<button class="btn sec" onclick="csv(\'contratos.csv\',[[\'Nº\',\'Fornecedor\',\'Objeto\',\'Início\',\'Término\',\'Valor\',\'Status\'],...CON.map(c=>[c.n,c.f,c.o,dt(c.i),dt(c.t),c.v,c.st])])">Exportar CSV</button>')+
+  kpis([["Contratos",CON.length],["Vigentes",CON.filter(x=>x.st==="Vigente").length,"","var(--ok)"],["A vencer",CON.filter(x=>x.st==="A vencer").length,"nos próximos 60 dias","var(--warn)"],["Valor total",K(CON.reduce((a,x)=>a+x.v,0)),"","#8a4dff"]])+
+  listView("c",[["Nº"],["Fornecedor / objeto"],["Vigência"],["Valor","r"],["Execução"],["Status"]],0,[["st","Todos os status",uniq(CON,"st")]]);
+  bindList("c",CON,x=>`<td><b>${x.n}</b></td><td>${x.f}<div class="sub">${x.o}</div></td><td class="num">${dt(x.i)} a ${dt(x.t)}</td><td class="num r">${R(x.v)}</td><td style="min-width:120px"><div class="sub">${x.pg}%</div><div class="prog"><i style="width:${x.pg}%"></i></div></td><td>${bd(x.st)}</td>`,["st"],x=>x.n+x.f+x.o,"showCon");
+},
+for(){
+  $("view").innerHTML=head("Fornecedores","Cadastro e situação cadastral",'<button class="btn" onclick="toast(\'Demonstração: aqui abriria o cadastro de fornecedor.\')">+ Novo fornecedor</button>')+
+  kpis([["Cadastrados",FOR.length],["Regulares",FOR.filter(x=>x.st==="Regular").length,"","var(--ok)"],["Certidão vencendo",FOR.filter(x=>x.st==="Certidão vencendo").length,"","var(--warn)"],["Irregulares",FOR.filter(x=>x.st==="Irregular").length,"","var(--bad)"]])+
+  listView("f",[["Empresa"],["Ramo"],["Cidade"],["Licitações"],["Contratos"],["Situação"]],0,[["st","Todas as situações",uniq(FOR,"st")]]);
+  bindList("f",FOR,x=>`<td><div class="who"><i>${ini(x.n)}</i><div><b>${x.n}</b><div class="sub">${x.c}</div></div></div></td><td>${x.r}</td><td>${x.cid}</td><td class="num">${x.nt}</td><td class="num">${x.k}</td><td>${bd(x.st)}</td>`,["st"],x=>x.n+x.r+x.cid+x.c,"showFor");
+},
+des(){
+  const t=s=>DES.filter(x=>x.st===s).reduce((a,x)=>a+x.v,0);
+  $("view").innerHTML=head("Despesas","Empenhos, liquidações e pagamentos",'<button class="btn sec" onclick="csv(\'despesas.csv\',[[\'Empenho\',\'Data\',\'Fornecedor\',\'Secretaria\',\'Elemento\',\'Valor\',\'Status\'],...DES.map(d=>[d.n,dt(d.d),d.f,d.s,d.c,d.v,d.st])])">Exportar CSV</button>')+
+  kpis([["Empenhado",K(t("Empenhada")),"aguardando liquidação","var(--warn)"],["Liquidado",K(t("Liquidada")),"aguardando pagamento","#2b45c4"],["Pago",K(t("Paga")),"no exercício","var(--ok)"],["Anulado",K(t("Anulada")),"","var(--mut)"]])+
+  listView("d",[["Empenho"],["Data"],["Fornecedor"],["Secretaria"],["Elemento"],["Valor","r"],["Status"]],0,[["st","Todos os status",uniq(DES,"st")],["s","Todas as secretarias",uniq(DES,"s")]]);
+  bindList("d",DES,x=>`<td><b>${x.n}</b></td><td class="num">${dt(x.d)}</td><td>${x.f}</td><td>${x.s}</td><td class="num">${x.c}</td><td class="num r">${R(x.v)}</td><td>${bd(x.st)}</td>`,["st","s"],x=>x.n+x.f+x.s,"showDes");
+}};
+
+/* ===== DETALHES ===== */
+function showLic(i){
+  const x=LIC[i],et=["Edital","Propostas","Julgamento","Homologação"];
+  openM(`<h3>${x.n}</h3><div class="sub">${x.m}</div><div class="steps">${et.map((_,k)=>`<i class="${k<x.e?"ok":""}"></i>`).join("")}</div><div class="sub">${et.slice(0,x.e).join(" › ")}</div>
+  <dl><dt>Objeto</dt><dd>${x.o}</dd><dt>Secretaria</dt><dd>${x.s}</dd><dt>Abertura</dt><dd>${dt(x.d)}</dd><dt>Valor estimado</dt><dd>${R(x.v)}</dd><dt>Vencedor</dt><dd>${x.f}</dd><dt>Status</dt><dd>${bd(x.st)}</dd></dl>${closeBtn}`);
+}
+function showCon(i){
+  const x=CON[i];
+  openM(`<h3>${x.n}</h3><div class="sub">${x.f}</div><dl><dt>Objeto</dt><dd>${x.o}</dd><dt>Vigência</dt><dd>${dt(x.i)} a ${dt(x.t)}</dd><dt>Valor</dt><dd>${R(x.v)}</dd><dt>Executado</dt><dd>${x.pg}% (${R(x.v*x.pg/100)})</dd><dt>Status</dt><dd>${bd(x.st)}</dd></dl><div class="prog"><i style="width:${x.pg}%"></i></div>${closeBtn}`);
+}
+function showFor(i){
+  const x=FOR[i];
+  openM(`<div class="who"><i>${ini(x.n)}</i><div><h3>${x.n}</h3><div class="sub">${x.c}</div></div></div><dl><dt>Ramo</dt><dd>${x.r}</dd><dt>Cidade</dt><dd>${x.cid}</dd><dt>Licitações</dt><dd>${x.nt} participadas</dd><dt>Contratos</dt><dd>${x.k}</dd><dt>Situação</dt><dd>${bd(x.st)}</dd></dl>${closeBtn}`);
+}
+function showDes(i){
+  const x=DES[i];
+  openM(`<h3>${x.n}</h3><div class="sub">${dt(x.d)}</div><dl><dt>Fornecedor</dt><dd>${x.f}</dd><dt>Secretaria</dt><dd>${x.s}</dd><dt>Elemento</dt><dd>${x.c}</dd><dt>Valor</dt><dd>${R(x.v)}</dd><dt>Status</dt><dd>${bd(x.st)}</dd></dl>${closeBtn}`);
+}
+
+/* ===== AÇÕES ===== */
+function expLic(){csv("licitacoes.csv",[["Nº","Objeto","Secretaria","Modalidade","Abertura","Valor","Status"],...LIC.map(x=>[x.n,x.o,x.s,x.m,dt(x.d),x.v,x.st])])}
+function novaLic(){
+  openM(`<h3>Nova licitação</h3><div class="sub">Preencha os dados básicos</div>
+  <form onsubmit="salvaLic(event)">
+  <label>Objeto</label><input id="fo" required placeholder="Ex.: Aquisição de notebooks">
+  <label>Secretaria</label><input id="fs" required placeholder="Ex.: Educação">
+  <label>Modalidade</label><select id="fm"><option>Pregão eletrônico</option><option>Concorrência</option><option>Dispensa</option></select>
+  <label>Data de abertura</label><input id="fd" type="date" required>
+  <label>Valor estimado (R$)</label><input id="fv" type="number" min="1" step="0.01" required>
+  <div class="acts"><button type="button" class="btn sec" onclick="closeM()">Cancelar</button><button class="btn">Salvar</button></div></form>`);
+}
+function salvaLic(e){
+  e.preventDefault();
+  const p={PE:"Pregão eletrônico",CC:"Concorrência",DL:"Dispensa"},m=$("fm").value,pre=Object.keys(p).find(k=>p[k]===m);
+  const n=LIC.filter(x=>x.n.startsWith(pre)).length+1;
+  LIC.push({n:`${pre} ${String(n+40).padStart(3,"0")}/2026`,o:$("fo").value,s:$("fs").value,m,d:$("fd").value,v:+$("fv").value,st:"Aberta",f:"—",e:1});
+  closeM();VIEWS.lic();toast("Licitação cadastrada (apenas nesta tela de demonstração).");
+}
+drawNav();VIEWS.painel();
+</script>
+</body>
+</html>
